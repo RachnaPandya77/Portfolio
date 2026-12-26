@@ -1,0 +1,1 @@
+{% if film.cover %}<img src="{{ film.cover.url }}"{% if film.srcset %} srcset="{{ film.srcset }}"{% endif %} sizes="{{ sizes }}" width="{{ film.file.width }}" height="{{ film.file.height }}" alt="" loading="lazy" decoding="async">{% endif %}

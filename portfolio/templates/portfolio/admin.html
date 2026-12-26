@@ -1,0 +1,125 @@
+{% load site static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="csrf" content="{{ csrf_token }}">
+<title>Admin, {{ site.name }}</title>
+<link rel="icon" href="{% static 'assets/icon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% asset 'assets/admin.css' %}">
+</head>
+{% if not user.is_authenticated %}
+<body class="door">
+<main>
+  <h1>{{ site.name }}</h1>
+  <form id="{% if needs_setup %}setup{% else %}login{% endif %}">
+    {% if needs_setup %}
+    <p>Create the admin login. The setup code is on your hosting, in the file <code>data/setup-code.txt</code>.</p>
+    <label for="code">Setup code</label>
+    <input id="code" name="code" required autocomplete="off" autocapitalize="characters">
+    {% endif %}
+    <label for="username">Username</label>
+    <input id="username" name="username" required autocomplete="username" autocapitalize="none">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required {% if needs_setup %}minlength="10" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %}>
+    {% if needs_setup %}<small>At least 10 characters</small>{% endif %}
+    <button class="primary">{% if needs_setup %}Create login{% else %}Sign in{% endif %}</button>
+    <p class="error" role="alert"></p>
+  </form>
+  <form id="accept_invite" hidden>
+    <p>You have been added as an admin. Choose your password.</p>
+    <label for="new-password">Password</label>
+    <input id="new-password" name="password" type="password" required minlength="10" autocomplete="new-password">
+    <small>At least 10 characters</small>
+    <button class="primary">Save and sign in</button>
+    <p class="error" role="alert"></p>
+  </form>
+</main>
+{% else %}
+<body>
+<header>
+  <strong>{{ site.name }}</strong>
+  <nav aria-label="Admin">
+    <a href="#projects">Projects</a>
+    <a href="#films">Films</a>
+    <a href="#photos">Photos</a>
+    <a href="#text">Site text</a>
+    <a href="#account">{% if user.is_superuser %}Admins{% else %}Login{% endif %}</a>
+  </nav>
+  <a href="{% url 'home' %}" target="_blank" rel="noopener">View site</a>
+</header>
+<main>
+  <section id="projects" data-kind="project">
+    <h1>Projects</h1>
+    <form id="new-project" class="inline">
+      <label for="project-title">New project</label>
+      <input id="project-title" name="title" required maxlength="120" placeholder="Names of the couple, or the brand">
+      <button class="primary">Create project</button>
+    </form>
+    <ol class="items"></ol>
+  </section>
+  <section id="films" data-kind="film" hidden>
+    <h1>Films</h1>
+    <label class="drop">
+      <input type="file" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" multiple>
+      <strong>Choose films or drop them here</strong>
+      <span>MP4 or MOV, 4K to 8K. The file is stored exactly as you export it.</span>
+    </label>
+    <ul class="queue" aria-label="Uploads"></ul>
+    <p class="order-note">The first film opens the site. Use the arrows to change the order.</p>
+    <ol class="items"></ol>
+  </section>
+  <section id="photos" data-kind="photo" hidden>
+    <h1>Photos</h1>
+    <label class="drop">
+      <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple>
+      <strong>Choose photos or drop them here</strong>
+      <span>JPG, PNG, WebP or AVIF, at least {{ min_long_side }} pixels on the long side</span>
+    </label>
+    <ul class="queue" aria-label="Uploads"></ul>
+    <ol class="items"></ol>
+  </section>
+  <section id="text" hidden>
+    <h1>Site text</h1>
+    <form id="settings">
+      {% for name, label, hint, type in text_fields %}
+      <label for="{{ name }}">{{ label }}</label>
+      {% if type == 'textarea' %}<textarea id="{{ name }}" name="{{ name }}" rows="5"{% if hint %} aria-describedby="{{ name }}-hint"{% endif %}></textarea>{% else %}<input id="{{ name }}" name="{{ name }}" type="{{ type }}"{% if hint %} aria-describedby="{{ name }}-hint"{% endif %}>{% endif %}
+      {% if hint %}<small id="{{ name }}-hint">{{ hint }}</small>{% endif %}
+      {% endfor %}
+      <p>Contact details you leave empty do not appear on the site.</p>
+      <button class="primary">Save text</button>
+    </form>
+  </section>
+  <section id="account" hidden>
+    {% if user.is_superuser %}
+    <h1>Admins</h1>
+    <p>Admins can upload and edit everything on the site. Only you, the owner, can add or remove admins.</p>
+    <form id="new-admin" class="inline">
+      <label for="admin-name">Add an admin</label>
+      <input id="admin-name" name="username" required maxlength="60" autocomplete="off" autocapitalize="none" placeholder="Username">
+      <button class="primary">Create invite link</button>
+    </form>
+    <div id="invite-link" role="status"></div>
+    <ul id="admins"></ul>
+    {% endif %}
+    <h2>Your login</h2>
+    <p>Signed in as <strong>{{ user.username }}</strong></p>
+    <form id="change-password">
+      <label for="current">Current password</label>
+      <input id="current" name="current" type="password" required autocomplete="current-password">
+      <label for="password">New password</label>
+      <input id="password" name="password" type="password" required minlength="10" autocomplete="new-password">
+      <small>At least 10 characters. Other devices are signed out.</small>
+      <button class="primary">Change password</button>
+    </form>
+    <button type="button" id="logout">Sign out</button>
+  </section>
+</main>
+<footer id="storage"></footer>
+<p id="toast" role="status"></p>
+{% endif %}
+<script type="module" src="{% asset 'assets/admin.js' %}"></script>
+</body>
+</html>

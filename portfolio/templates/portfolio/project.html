@@ -1,0 +1,27 @@
+{% extends "portfolio/base.html" %}{% load site %}
+{% block title %}{{ project.title }}, {{ site.name }}{% endblock %}
+{% block og_title %}{{ project.title }}, {{ site.name }}{% endblock %}
+{% block description %}{% if project.description %}{{ project.description }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block main %}
+<div class="project-page">
+<div class="page-title">
+  <h1>{{ project.title }}</h1>
+  <p>{{ project.meta }}</p>
+</div>
+{% if project.description or project.credit %}
+<div class="project-text">
+  <p>{{ project.description|linebreaksbr }}</p>
+  <p class="credit">{{ project.credit }}</p>
+</div>
+{% endif %}
+{% if project.films %}
+<section class="films">{% include "portfolio/film_rows.html" with films=project.films %}</section>
+{% endif %}
+{% if project.photos %}
+<section class="photos">{% include "portfolio/photo_rows.html" with photos=project.photos %}</section>
+{% endif %}
+{% if next %}
+<p class="more"><a href="{% url 'project' %}?name={{ next.slug }}">Next: {{ next.title }}</a></p>
+{% endif %}
+</div>
+{% endblock %}

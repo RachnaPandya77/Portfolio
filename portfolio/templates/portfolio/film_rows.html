@@ -1,0 +1,15 @@
+<div class="film-rows">
+  {% for film in films %}
+    <a class="film" href="#film-{{ film.slug }}" data-index="{{ film.index }}" data-category="{{ film.category }}">
+      <span class="picture">
+        {% include "portfolio/film_image.html" with sizes="50vw" %}
+        <i class="playhead" aria-hidden="true"></i>
+      </span>
+      <span class="caption">
+        <strong>{{ film.title }}</strong>
+        <span>{{ film.meta }}</span>
+        <span class="spec">{{ film.file.clock }}</span>
+      </span>
+    </a>
+  {% endfor %}
+</div>

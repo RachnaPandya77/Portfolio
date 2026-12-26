@@ -1,0 +1,7 @@
+<div class="rows">
+  {% for photo in photos %}
+    <a class="photo" href="{{ photo.file.path.url }}" data-title="{{ photo.title }}" data-credit="{{ photo.credit }}" style="--ratio: {{ photo.file.ratio }}">
+      <img src="{% if photo.cover %}{{ photo.cover.url }}{% else %}{{ photo.file.path.url }}{% endif %}"{% if photo.srcset %} srcset="{{ photo.srcset }}"{% endif %} sizes="(max-width: 700px) 60vw, {% if photo.file.ratio > 1 %}40{% else %}22{% endif %}vw" width="{{ photo.file.width }}" height="{{ photo.file.height }}" alt="{{ photo.title }}" loading="lazy" decoding="async">
+    </a>
+  {% endfor %}
+</div>

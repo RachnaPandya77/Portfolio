@@ -1,0 +1,36 @@
+{% extends "portfolio/base.html" %}{% load site %}
+{% block title %}Contact, {{ site.name }}{% endblock %}
+{% block og_title %}Contact, {{ site.name }}{% endblock %}
+{% block description %}Write to {{ site.name }}{% endblock %}
+{% block main %}
+{% with contacts=site.contacts %}
+<div class="contact-page">
+<div class="page-title">
+  <h1>{{ site.invite }}</h1>
+</div>
+<section class="contact">
+  {% if contacts.whatsapp or contacts.email %}
+  <form id="enquiry" data-whatsapp="{{ contacts.whatsapp.url }}" data-email="{{ contacts.email.text }}">
+    <label for="enquiry-name">Your name</label>
+    <input id="enquiry-name" name="name" required autocomplete="name">
+    <label for="enquiry-project">What are we making?</label>
+    <input id="enquiry-project" name="project" placeholder="Wedding film, reel, trailer">
+    <label for="enquiry-date">Event date</label>
+    <input id="enquiry-date" name="date" type="date">
+    <label for="enquiry-message">Tell me about it</label>
+    <textarea id="enquiry-message" name="message" rows="4" required></textarea>
+    <div>
+      {% if contacts.whatsapp %}<button class="button dark" value="whatsapp">{% include "portfolio/icons/whatsapp.svg" %}Send on WhatsApp</button>{% endif %}
+      {% if contacts.email %}<button class="button line" value="email">{% include "portfolio/icons/email.svg" %}Send by email</button>{% endif %}
+    </div>
+  </form>
+  {% endif %}
+  <ul>
+    {% for contact in contacts.values %}
+    <li><a {% include "portfolio/contact_attributes.html" %}>{% include contact.icon %}<span>{{ contact.label }}<strong>{% if contact.text == contact.label %}Open profile{% else %}{{ contact.text }}{% endif %}</strong></span></a></li>
+    {% endfor %}
+  </ul>
+</section>
+</div>
+{% endwith %}
+{% endblock %}

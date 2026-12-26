@@ -1,0 +1,90 @@
+{% load site static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site.name }}{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ site.intro|oneline }}{% endblock %}">
+<meta property="og:title" content="{% block og_title %}{{ site.name }}{% endblock %}">
+{% with first=films.0 %}{% if first.cover %}
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% if first.preview %}{{ first.preview.url }}{% else %}{{ first.cover.url }}{% endif %}">
+{% endif %}{% endwith %}
+<meta name="theme-color" content="#f8f4ee">
+<link rel="icon" href="{% asset 'assets/icon.svg' %}" type="image/svg+xml">
+<link rel="preload" href="{% static 'assets/fonts/bodoni-moda-latin-opsz-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% asset 'assets/site.css' %}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="home" href="{% url 'home' %}">{% include "portfolio/logo.html" %}</a>
+  <button type="button" class="menu-button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
+  <nav id="menu" aria-label="Main">
+    {% for name, label in pages.items %}
+    <a href="{% url name %}"{% if name == page %} aria-current="page"{% endif %}>{{ label }}<svg viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8h38M30 1c1 4 4 7 9 7-5 0-8 3-9 7"/></svg></a>
+    {% endfor %}
+  </nav>
+</header>
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+<footer>
+  {% if page != 'contact' %}
+  <a class="invite" href="{% url 'contact' %}">
+    <span>{{ site.invite }}</span>
+    <svg viewBox="0 0 620 150" aria-hidden="true">
+      <g class="reel"><circle cx="75" cy="75" r="62"/><circle cx="75" cy="75" r="7" class="solid"/><circle cx="75" cy="40" r="13"/><circle cx="108" cy="64" r="13"/><circle cx="96" cy="103" r="13"/><circle cx="54" cy="103" r="13"/><circle cx="42" cy="64" r="13"/></g>
+      <g class="strip"><path d="M75 137C190 137 215 30 292 30c52 0 58 78 8 78-46 0-34-62 40-62 90 0 130 29 262 29"/><path class="holes" d="M75 137C190 137 215 30 292 30c52 0 58 78 8 78-46 0-34-62 40-62 90 0 130 29 262 29"/></g>
+      <path class="tip" d="M562 34c6 24 20 38 46 41-26 3-40 17-46 41"/>
+    </svg>
+    <span class="sr">Go to the contact page</span>
+  </a>
+  {% endif %}
+  {% with contacts=site.contacts %}
+  <div class="connect">
+    <div>
+      <h2>Watch, share, say hello</h2>
+      <p class="icons">
+        {% for contact in contacts.values %}{% if contact.key != 'phone' %}<a {% include "portfolio/contact_attributes.html" %}>{% include contact.icon %}</a>{% endif %}{% endfor %}
+      </p>
+    </div>
+    <address>
+      {% for contact in site.direct_contacts %}<a {% include "portfolio/contact_attributes.html" %}>{{ contact.text }}</a>{% endfor %}
+      {% if site.city %}<span>{{ site.city }}</span>{% endif %}
+    </address>
+    <p class="rights">All rights reserved<br>© {% now "Y" %} {{ site.name }}</p>
+  </div>
+  {% if site.note %}<p class="note">{{ site.note }}</p>{% endif %}
+</footer>
+{% if contacts.whatsapp %}{% with contact=contacts.whatsapp %}<a class="chat" {% include "portfolio/contact_attributes.html" %}>{% include contact.icon %}</a>{% endwith %}{% endif %}
+{% endwith %}
+
+<dialog id="player" aria-labelledby="player-title">
+  <button type="button" class="icon-button close" aria-label="Close">{% include "portfolio/icons/close.svg" %}</button>
+  <div class="laptop">
+    <div class="lid"><div class="screen"><video controls playsinline></video></div></div>
+    <div class="base"></div>
+  </div>
+  <div class="details">
+    <div>
+      <h2 id="player-title"></h2>
+      <p class="meta"></p>
+      <p class="description"></p>
+      <p class="credit"></p>
+    </div>
+    <div class="quality" role="group" aria-label="Quality"></div>
+  </div>
+  <p class="message" role="status"></p>
+</dialog>
+<dialog id="lightbox" aria-label="Photo">
+  <button type="button" class="icon-button close" aria-label="Close">{% include "portfolio/icons/close.svg" %}</button>
+  <button type="button" class="icon-button previous" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <img alt="">
+  <button type="button" class="icon-button next" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <p></p>
+</dialog>
+<svg id="reel-cursor" viewBox="0 0 48 48" aria-hidden="true" hidden><circle cx="24" cy="24" r="22"/><g><circle cx="24" cy="12" r="5"/><circle cx="35.4" cy="20.3" r="5"/><circle cx="31" cy="33.7" r="5"/><circle cx="17" cy="33.7" r="5"/><circle cx="12.6" cy="20.3" r="5"/></g><circle class="hub" cx="24" cy="24" r="2.8"/></svg>
+{{ film_data|json_script:"film-data" }}
+<script type="module" src="{% asset 'assets/site.js' %}"></script>
+</body>
+</html>

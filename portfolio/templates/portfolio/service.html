@@ -1,0 +1,20 @@
+{% extends "portfolio/base.html" %}{% load site %}
+{% block title %}Service, {{ site.name }}{% endblock %}
+{% block og_title %}Service, {{ site.name }}{% endblock %}
+{% block description %}What {{ site.name }} can edit for you{% endblock %}
+{% block main %}
+<div class="service-page">
+<div class="page-title">
+  <h1>Service</h1>
+</div>
+<ul class="services">
+  {% for service in services %}
+  <li>
+    <h2>{{ service.title }}</h2>
+    <p>{{ service.text|linebreaksbr }}</p>
+    {% if service.still.cover %}<img src="{% if service.still.preview %}{{ service.still.preview.url }}{% else %}{{ service.still.cover.url }}{% endif %}" alt="" loading="lazy" decoding="async">{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+</div>
+{% endblock %}

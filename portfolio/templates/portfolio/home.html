@@ -1,0 +1,55 @@
+{% extends "portfolio/base.html" %}{% load site %}
+{% block title %}{{ site.name }}, {{ site.role|lowfirst }}{% endblock %}
+{% block og_title %}{{ site.name }}, {{ site.role|lowfirst }}{% endblock %}
+{% block main %}
+<div class="home-page">
+<div class="opening" aria-hidden="true">{% include "portfolio/logo.html" %}</div>
+<script>
+  // The opening plays once per visit.
+  try {
+    if (sessionStorage.opened) document.querySelector('.opening').remove();
+    sessionStorage.opened = 1;
+  } catch {}
+</script>
+
+{% if films %}
+<section class="hero" aria-label="Opening film">
+  <div class="viewer">
+    <video id="hero-video" muted playsinline preload="metadata" poster="{{ film_data.0.cover }}" aria-hidden="true" tabindex="-1"></video>
+    <img id="hero-frame" alt="" hidden>
+  </div>
+  <div class="now">
+    <p id="now-title">{{ films.0.title }}</p>
+    <button type="button" class="button" id="watch">Watch with sound</button>
+    <button type="button" class="icon-button" id="pause" aria-label="Pause the opening film" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="when-playing" d="M9 6v12M15 6v12"/><path class="when-paused" d="M8 5.5v13l11-6.5z"/></svg>
+    </button>
+  </div>
+  <div class="timeline" id="timeline" role="group" aria-label="Timeline of all films">
+    <div class="track">
+      {% for film in films %}
+      <button type="button" class="clip" data-index="{{ forloop.counter0 }}" style="flex-grow: {{ film.file.timeline_share }}">
+        <canvas aria-hidden="true"></canvas>
+        <span>{{ film.title }}</span>
+      </button>
+      {% endfor %}
+      <i class="playhead" aria-hidden="true"></i>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<h1 class="statement">{% for line in site.intro.splitlines %}{% if line.strip %}<span>{{ line.strip }} </span>{% endif %}{% endfor %}</h1>
+
+{% if films %}
+<section class="films">
+  <div class="covers">
+    {% for film in films|slice:":8" %}
+    {% include "portfolio/cover.html" with index=forloop.counter0 %}
+    {% endfor %}
+  </div>
+  <p class="more"><a href="{% url 'work' %}">See all work</a></p>
+</section>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+<a class="film" href="#film-{{ film.slug }}" data-index="{{ index }}" data-category="{{ film.category }}">
+      <span class="picture">
+        {% include "portfolio/film_image.html" with sizes="(max-width: 560px) 50vw, 25vw" %}
+        {% if film.cover_title != 'none' %}<span class="cover-title {{ film.cover_title }}" style="--letters: {{ film.cover_letters }}" aria-hidden="true">{{ film.title }}</span>{% endif %}
+        <i class="playhead" aria-hidden="true"></i>
+      </span>
+      <span class="cover-text">
+        <span>{{ film.category_and_date }}</span>
+        <strong>{{ film.title_and_place }}</strong>
+        <span class="about-film">{{ film.description|linebreaksbr }}</span>
+      </span>
+    </a>

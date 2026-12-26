@@ -1,0 +1,1 @@
+href="{{ contact.url }}" aria-label="{{ contact.label }}"{% if contact.outside %} target="_blank" rel="noopener"{% endif %}{% if contact.key == 'email' %} data-email="{{ contact.text }}"{% endif %}

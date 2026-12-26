@@ -1,0 +1,6 @@
+{% extends "portfolio/base.html" %}{% load site %}
+{% block title %}Project not found, {{ site.name }}{% endblock %}
+{% block og_title %}Project not found, {{ site.name }}{% endblock %}
+{% block main %}
+<div class="page-title"><h1>Not here</h1><p><a href="{% url 'work' %}">See all work</a></p></div>
+{% endblock %}

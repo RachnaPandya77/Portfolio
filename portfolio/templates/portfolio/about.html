@@ -1,0 +1,23 @@
+{% extends "portfolio/base.html" %}{% load site %}
+{% block title %}About, {{ site.name }}{% endblock %}
+{% block og_title %}About, {{ site.name }}{% endblock %}
+{% block description %}About {{ site.name }}, {{ site.role|lowfirst }}{% endblock %}
+{% block main %}
+<div class="about-page">
+<div class="page-title">
+  <h1>About</h1>
+</div>
+<section class="about">
+  {% if opening %}
+  <p class="title-card"><span>{{ opening|linebreaksbr }}</span></p>
+  {% endif %}
+  {% if paragraphs %}
+  <div class="story">
+    {% for paragraph in paragraphs %}
+    <p>{{ paragraph|linebreaksbr }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+</div>
+{% endblock %}
